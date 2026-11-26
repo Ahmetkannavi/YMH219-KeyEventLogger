@@ -25,12 +25,14 @@ internal sealed class MainForm : Form
         export = Ui.Button("TXT kaydet…", Export);
         layout.Controls.Add(status, 0, 1);
         layout.Controls.Add(Ui.Bar(start, stop, clear, export), 0, 2);
-        layout.Controls.Add(Ui.Label("Zaman damgası                         Olay                 Tuş", 10, true), 0, 3);
+        var headings = Ui.Label($"{"Zaman damgası",-28}{"Olay",-17}Tuş");
+        headings.Font = events.Font;
+        layout.Controls.Add(headings, 0, 3);
         layout.Controls.Add(events, 0, 4);
         layout.Controls.Add(counts, 0, 5);
         KeyPreview = true;
-        KeyDown += (_, e) => Capture(e.KeyCode, true);
-        KeyUp += (_, e) => Capture(e.KeyCode, false);
+        KeyDown += (_, e) => RecordKey(e.KeyCode, true);
+        KeyUp += (_, e) => RecordKey(e.KeyCode, false);
         Deactivate += (_, _) => { journal.ReleaseFocus(); RefreshSummary(); };
         Activated += (_, _) => RefreshSummary();
         RefreshSummary();
@@ -43,7 +45,13 @@ internal sealed class MainForm : Form
         RefreshSummary();
     }
 
-    private void Capture(Keys key, bool down)
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        RecordKey(keyData & Keys.KeyCode, true);
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    private void RecordKey(Keys key, bool down)
     {
         if (ActiveForm != this) return;
         if (journal.Capture(key, down) is not { } item) return;
