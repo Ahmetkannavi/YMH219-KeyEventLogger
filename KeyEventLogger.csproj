@@ -8,4 +8,5 @@
     <Nullable>enable</Nullable>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
+<ItemGroup><EmbeddedResource Include="Assets/mark.png" /></ItemGroup>
 </Project>
